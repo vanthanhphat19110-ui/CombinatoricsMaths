@@ -5,7 +5,7 @@ def a(n: int):
     if (n == 2): return 15
     return 6 * a(n - 1) - 11 * a(n - 2) + 6 * a(n - 3)
 
-for i in range(7):
+for i in range(6):
     print(f"n = {i}: a({i}) = {a(i)}.")
 
 # Result:
@@ -15,4 +15,3 @@ for i in range(7):
 # n = 3: a(3) = 47.
 # n = 4: a(4) = 147.
 # n = 5: a(5) = 455.
-# n = 6: a(6) = 1395.

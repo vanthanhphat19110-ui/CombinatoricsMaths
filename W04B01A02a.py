@@ -4,7 +4,7 @@ def a(n: int):
     if (n == 1): return 3
     return 4 * a(n - 1) - 4 * a(n - 2)
 
-for i in range(7):
+for i in range(6):
     print(f"n = {i}: a({i}) = {a(i)}.")
 
 # Result:
@@ -14,4 +14,3 @@ for i in range(7):
 # n = 3: a(3) = 20.
 # n = 4: a(4) = 48.
 # n = 5: a(5) = 112.
-# n = 6: a(6) = 256.

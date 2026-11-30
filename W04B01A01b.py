@@ -6,7 +6,7 @@ a = Function('a')
 solution = rsolve(a(n) - 5 * a(n - 1) + 6 * a(n - 2), a(n), {a(0): 1, a(1): 0})
 
 print(f"Solution: {solution}")
-for i in range(7):
+for i in range(6):
     print(f"n = {i}: a({i}) = {solution.subs(n, i)}.")
 
 # Result:
@@ -17,4 +17,3 @@ for i in range(7):
 # n = 3: a(3) = -30.
 # n = 4: a(4) = -114.
 # n = 5: a(5) = -390.
-# n = 6: a(6) = -1266.
