@@ -1,4 +1,4 @@
-# Bài tập A01: Tự viết hàm đệ quy, in 06 số hạng đầu.
+# Bài tập A01a: Tự viết hàm đệ quy, in 06 số hạng đầu.
 def a(n: int):
     if (n == 0): return 1
     if (n == 1): return 0
