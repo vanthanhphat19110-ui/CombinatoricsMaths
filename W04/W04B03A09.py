@@ -19,8 +19,7 @@ def a09_bruteforce(k: int):
     count = 0
     for sequence in product("01", repeat = k):
         s = ''.join(sequence)
-        if "00" not in s:
-            count += 1
+        if "00" not in s: count += 1
     return count
 
 # In bảng so sánh.
