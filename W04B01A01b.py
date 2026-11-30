@@ -1,4 +1,4 @@
-# Bài tập A01: Giải hệ thức đệ quy bằng sympy.rsolve
+# Bài tập A01: Giải hệ thức đệ quy bằng sympy.rsolve, in 06 số hạng đầu.
 from sympy import symbols, Function, rsolve, simplify
 
 n = symbols('n', integer = True)
