@@ -1,5 +1,5 @@
 # Bài tập A04b: Giải hệ thức đệ quy bằng sympy.rsolve, in 06 số hạng đầu.
-from sympy import symbols, Function, rsolve, simplify
+from sympy import symbols, Function, rsolve
 
 n = symbols('n', integer = True)
 a = Function('a')
