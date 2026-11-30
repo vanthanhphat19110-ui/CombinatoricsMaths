@@ -1,9 +1,7 @@
 # Cách 01: Tự viết hàm đệ quy: điều kiện đầu == điều kiện dừng.
 def a(n: int):
-    if (n == 0):
-        return 1
-    if (n == 1):
-        return 8
+    if (n == 0): return 1
+    if (n == 1): return 8
     return a(n - 1) + 6 * a(n - 2)
 
 print(f"a(0) = {a(0)}")
