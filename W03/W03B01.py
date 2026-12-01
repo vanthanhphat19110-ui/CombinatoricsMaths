@@ -1,4 +1,4 @@
-import math
+import math # comb, perm, factorial, gcd, lcm.
 
 # Bài A1:
 N_A1 = 1000

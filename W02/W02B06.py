@@ -5,10 +5,10 @@ import itertools        # product, permutations, combinations_with_replacement.
 m = 4
 n = 6
 
-# Tạo danh sách tất cả các ánh xạ từ m phần tử sang n phần tử.
+# Tạo ra danh sách tất cả các ánh xạ từ m phần tử sang n phần tử.
 allMaps19 = list(itertools.product(range(n), repeat = m))
 
-# Tạo danh sách tất cả các đơn ánh từ m phần tử sang n phần tử.
+# Tạo ra danh sách tất cả các đơn ánh từ m phần tử sang n phần tử.
 # Đơn ánh: hai phần tử khác nhau sẽ cho hai ảnh khác nhau,
 # nghĩa là: nếu tập nguồn có m phần tử khác nhau thì đơn ánh sẽ có tập ảnh chứa m ảnh khác nhau.
 # Điều kiện: m <= n.

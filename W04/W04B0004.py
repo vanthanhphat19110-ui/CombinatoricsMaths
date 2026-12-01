@@ -1,5 +1,5 @@
 # Cách 04: Giải hệ thức đệ quy bằng sympy.rsolve
-from sympy import symbols, Function, rsolve, simplify
+from sympy import symbols, Function, rsolve
 
 n = symbols('n', integer = True)
 a = Function('a')
