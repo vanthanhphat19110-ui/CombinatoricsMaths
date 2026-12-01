@@ -1,6 +1,10 @@
 import math
 from collections import Counter
 
+# math: comb, perm, factorial.
+# itertools: product, permutations, combinations_with_replacement.
+
+# Tính hoán vị lặp.
 def perm_multiset(word):
     n = len(word)
     counts = Counter(word)

@@ -1,6 +1,7 @@
 import math
 import itertools
 
+# Không có hai nguyên âm kề nhau.
 def no_two_vowels_adjacent(word):
     vowels = set("AEIOUaeiou")
     uniquePerms = set(itertools.permutations(word))

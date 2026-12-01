@@ -1,18 +1,21 @@
-import itertools
-import math
+import itertools # product, permutations, combinations_with_replacement.
+import math # comb, perm, factorial.
+
+# itertools --> liệt kê (bruteforce).
+# math --> tính toán (formula).
 
 # Bài A2:
 s = "abcdef"
 
-# (a): tùy ý --> product
+# (a): tùy ý --> product.
 p_a = list(itertools.product(s, repeat = 3))
 print("[A2a]: Vét cạn:", len(p_a), "| Công thức:", 6**3)
 
-# (b): đôi một khác nhau --> permutations
+# (b): đôi một khác nhau --> permutations.
 p_b = list(itertools.permutations(s, 3))
 print("[A2b]: Vét cạn:", len(p_b), "| Công thức:", math.perm(6, 3))
 
-# (c): đôi một khác nhau và có chứa "f"
+# (c): đôi một khác nhau và có chứa "f".
 p_c = [c for c in p_b if 'f' in c]
 print("[A2c]: Vét cạn:", len(p_c), "| Công thức:", 3 * math.perm(5, 2))
 

@@ -1,20 +1,31 @@
-import math
-import itertools
+import math             # comb, perm, factorial.
+import itertools        # product, permutations, combinations_with_replacement.
 
 # Bài A19:
 m = 4
 n = 6
-allMaps19 = list(itertools.product(range(n), repeat = m)) # chú ý cách khởi tạo ánh xạ bất kì.
-donAnh = [f for f in allMaps19 if len(set(f)) == m] # chú ý điều kiện đơn ánh.
+
+# Tạo danh sách tất cả các ánh xạ từ m phần tử sang n phần tử.
+allMaps19 = list(itertools.product(range(n), repeat = m))
+
+# Tạo danh sách tất cả các đơn ánh từ m phần tử sang n phần tử.
+# Đơn ánh: hai phần tử khác nhau sẽ cho hai ảnh khác nhau,
+# nghĩa là: nếu tập nguồn có m phần tử khác nhau thì đơn ánh sẽ có tập ảnh chứa m ảnh khác nhau.
+# Điều kiện: m <= n.
+donAnh = [f for f in allMaps19 if len(set(f)) == m]
+
 print("[A19a]: Số ánh xạ: Vét cạn:", len(allMaps19), "| Công thức:", n**m)
 print("[A19b]: Số đơn ánh: Vét cạn:", len(donAnh), "| Công thức:", math.perm(n, m))
 
 # Bài A20:
 n = 6
-allMaps20 = list(itertools.product(range(n), repeat = n))
-songAnh = list(itertools.permutations(range(n))) # chú ý cách khởi tạo song ánh
 
-# (a): f(i) != i với mọi i (hoán vị vô trật tự - Dearrangement)
+allMaps20 = list(itertools.product(range(n), repeat = n))
+
+# Tạo ra danh sách tất cả các song ánh từ n phần tử sang n phần tử.
+songAnh = list(itertools.permutations(range(n)))
+
+# (a): f(i) != i với mọi i (hoán vị vô trật tự - Dearrangement).
 aMaps = [f for f in allMaps20 if all(f[i] != i for i in range(n))]
 print("[A20a]: Hoán vị vô trật tự: Vét cạn:", len(aMaps))
 
