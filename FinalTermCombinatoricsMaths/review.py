@@ -288,17 +288,55 @@ class Graph:
 
         return dist, parent
 
+    def floyd_warshall(self):
+        """
+        Thuật toán Floyd-Warshall tìm đường đi ngắn nhất giữa MỌI CẶP ĐỈNH.
+        - Ý tưởng: dùng ma trận kề/khoảng cách, thực hiện V vòng lặp với k = 1,...,V;
+        ở bước k, tính ma trận W^(k) bằng cách thử chọn đỉnh k làm đỉnh trung gian
+        (nếu đi i -> k -> j rẻ hơn i -> j hiện tại thì cập nhật).
+        - Trả về (dist, parent) là ma trận có kích thước (V + 1) x (V + 1), hoặc (None, None) nếu phát hiện chu trình âm.
+        """
+        # Khởi tạo ma trận W^(0) kích thước (V + 1) x (V + 1).
+        dist = [[float('inf')] * (self.V + 1) for i in range(self.V + 1)]
+        parent = [[None] * (self.V + 1) for i in range(self.V + 1)]
+
+        # Khoảng cách từ mỗi đỉnh tới chính nó bằng 0.
+        for i in range(self.V + 1):
+            dist[i][i] = 0
+
+        # Điền trọng số các cạnh trực tiếp từ danh sách kề vào ma trận ban đầu.
+        for u in self.adj:
+            for v, w in self.adj.get(u, []):
+                if w < dist[u][v]:            # Nếu có nhiều cạnh nối giữa hai đỉnh u và v thì giữ cạnh nhỏ nhất.
+                    dist[u][v] = w
+                    parent[u][v] = u
+
+        # Lần lượt thử từng đỉnh k (từ 1 đến V) làm đỉnh trung gian để tính W^(k).
+        for k in range(1, self.V + 1):
+            for i in range(1, self.V + 1):
+                if dist[i][k] == float('inf'): continue
+                for j in range(1, self.V + 1):
+                    if dist[k][j] == float('inf'): continue
+                    if dist[i][k] + dist[k][j] < dist[i][j]:
+                        dist[i][j] = dist[i][k] + dist[k][j]
+                        parent[i][j] = parent[k][j]
+        
+        # Kiểm tra chu trình âm: nếu đường chéo chính có dist[i][i] < 0 thì có chu trình âm.
+        for i in range(self.V + 1):
+            if dist[i][i] < 0:
+                return None, None
+        return dist, parent
         
 
 if __name__ == "__main__":
     # Khởi tạo đồ thị vô hướng:
-    # edges = [(1, 2, 2), (1, 3, 1), (2, 3), (3, 4, 5), (4, 5, 3), (5, 1, 6)]
-    # graph = Graph(5, edges, directed = False)
-    # graph.add_edge(4, 1, 8)
+    edges = [(1, 2, 2), (1, 3, 1), (2, 3), (3, 4, 5), (4, 5, 3), (5, 1, 6)]
+    graph = Graph(5, edges, directed = False)
+    graph.add_edge(4, 1, 8)
 
     # Khởi tạo đồ thị có hướng:
-    edges = [(1, 2, 4), (1, 3, 5), (2, 3, -3), (3, 4, 2)]
-    graph = Graph(4, edges, directed = True)
+    # edges = [(1, 2, 4), (1, 3, 5), (2, 3, -3), (3, 4, 2)]
+    # graph = Graph(4, edges, directed = True)
 
     # print("Danh sach ke cua graph:")
     # print(graph.adj)
@@ -323,5 +361,7 @@ if __name__ == "__main__":
     # for i in range(1, 5 + 1):
     #     print(f"Dijkstra algorithm which finds the shortest path starts at {i}: {graph.dijkstra(i)}.")
 
-    for i in range(1, 4 + 1):
-        print(f"Bellman-Ford algorithm which finds the shortest path starts at {i}: {graph.bellman_ford(i)}.")
+    # for i in range(1, 4 + 1):
+    #     print(f"Bellman-Ford algorithm which finds the shortest path starts at {i}: {graph.bellman_ford(i)}.")
+
+    # print(f"Floyd-Warshall algorithm: {graph.floyd_warshall()}")
