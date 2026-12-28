@@ -111,6 +111,101 @@ class Graph:
                     stack.append(v)
         return traversal
 
+    # ======================================================================================
+    # 02. TÌM CHU TRÌNH EULER HOẶC ĐƯỜNG ĐI EULER BẰNG THUẬT TOÁN HIERHOLZER.
+    # Ý tưởng: Bắt đầu từ một đỉnh, đi theo các cạnh chưa qua cho đến khi gặp đỉnh
+    # không còn cạnh nào đi tiếp được nữa thì đẩy đỉnh đó vào kết quả (vừa duyệt
+    # bằng stack hiện tại, vừa đẩy đỉnh hết cạnh sang danh sách kết quả rồi đảo ngược).
+    # ======================================================================================
+
+    def hierholzer(self, start = None):
+        """
+        - Tìm chu trình Euler hoặc đường đi Euler bằng thuật toán Hierholzer.
+        - Trả về danh sách thứ tự các đỉnh trên chu trình Euler hoặc đường đi Euler, hoặc trả về None nếu không tồn tại
+        đường đi Euler và chu trình Euler.
+        """
+        if self.E == 0:
+            return []
+
+        # Kiểm tra điều kiện tồn tại Euler và xác định đỉnh xuất phát hợp lệ.
+        if not self.directed:
+            odd_degree_vertices = self.odd_degree_vertices()
+            # Đồ thị vô hướng có chu trình Euler khi số đỉnh bậc lẻ bằng 0 (tất cả các đỉnh đều có bậc chẵn).
+            # Đồ thị vô hướng có đường đi Euler khi số đỉnh bậc lẻ bằng 2 (khi đó, đường đi Euler sẽ bắt đầu ở đỉnh bậc lẻ này
+            # và kết thúc ở đỉnh bậc lẻ kia).
+            # Các trường hợp còn lại không tồn tại đường đi Euler và chu trình Euler.
+            if len(odd_degree_vertices) not in (0, 2):
+                return None
+
+            # Đường đi Euler bắt buộc phải xuất phát từ 1 trong 2 đỉnh bậc lẻ.
+            if (len(odd_degree_vertices) == 2):
+                if start is None:
+                    start = odd_degree_vertices[0]
+                elif start not in odd_degree_vertices:
+                    return None
+            else: 
+                # Chu trình Euler có thể bắt đầu từ đỉnh start (nếu có cạnh) hoặc đỉnh bất kỳ có bậc > 0.
+                if start is None:
+                    start = next((u for u in sorted(self.adj) if self.degree(u) > 0), 1)
+                elif self.degree(start) == 0:
+                    return None
+        else:
+            # Đồ thị có hướng kiểm tra bậc vào (in_degree) và bậc ra (out_degree).
+            start_nodes = []
+            end_nodes = []
+
+            for u in range(1, self.V + 1):
+                in_degree, out_degree = self.degree(u)
+                if (out_degree - in_degree == 1):
+                    start_nodes.append(u)
+                elif (in_degree - out_degree == 1):
+                    end_nodes.append(u)
+                elif (in_degree != out_degree):
+                    return None
+
+            if len(start_nodes) == 1 and len(end_nodes) == 1:
+                if start is None:
+                    start = start_nodes[0]
+                elif (start != start_nodes[0]):
+                    return None
+            elif len(start_nodes) == 0 and len(end_nodes) == 0:
+                if start is None:
+                    start = next((u for u in sorted(self.adj) if len(self.adj[u]) > 0), 1)
+                elif len(self.adj.get(start, [])) == 0:
+                    return None
+            else:
+                return None
+
+        # Sao chép danh sách kề (chỉ lấy đỉnh kề, sắp xếp tăng dần) để xóa dần cạnh khi đi qua.
+        temp_adj = {
+            u: sorted([v for v, _ in self.adj.get(u, [])])
+            for u in range(1, self.V + 1)
+        }
+
+        circuit = []
+        stack = [start]
+
+        while stack:
+            u = stack[-1]
+            if temp_adj[u]:
+                v = temp_adj[u].pop(0)
+                if not self.directed:
+                    temp_adj[v].remove(u)
+                stack.append(v)
+            else:
+                circuit.append(stack.pop())
+
+        # Kiểm tra xem đã đi qua hết tất cả các cạnh chưa (tránh đồ thị bị chia thành nhiều thành phần rời nhau).
+        if len(circuit) != self.E + 1:
+            return None
+        
+        # Đảo ngược danh sách để thu được thứ tự đường đi Euler / chu trình Euler mong muốn.
+        circuit.reverse()
+        return circuit
+
+    # Đặt bí danh (alias) để có thể gọi graph.euler() hoặc graph.hierholzer() đều được.
+    euler = hierholzer
+
 if __name__ == "__main__":
     # Khởi tạo graph.
     edges = [(1, 2, 2), (1, 3, 1), (2, 3), (3, 4, 5), (4, 5, 3), (5, 1, 6)]
@@ -130,3 +225,6 @@ if __name__ == "__main__":
 
     # for i in range(1, 5 + 1):
     #     print(f"DFS traversal starts at {i}: {graph.dfs_traversal(i)}.")
+
+    # for i in range(1, 5 + 1):
+    #     print(f"Hierholzer algorithm starts at {i}: {graph.hierholzer(i)}.")
