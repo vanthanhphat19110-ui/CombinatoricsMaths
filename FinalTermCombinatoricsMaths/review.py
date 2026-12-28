@@ -252,11 +252,53 @@ class Graph:
                     heapq.heappush(minHeap, (dist[v], v))
         return dist, parent
 
+    def bellman_ford(self, start):
+        """
+        - Thuật toán Bellman-Ford tìm đường đi ngắn nhất từ đỉnh start đến mọi đỉnh.
+        - Thuật toán Bellman-Ford xử lý được đồ thị có cạnh mang trọng số âm và phát hiện được chu trình âm.
+        - Ý tưởng: duyệt theo danh sách cạnh, lặp tối đa (V - 1) vòng; mỗi vòng duyệt
+        tất cả các cạnh (u, v, w) để xem đi qua đỉnh u có làm đường tới đỉnh v rẻ hơn không ?
+        - Trả về (dist, parent), hoặc (None, None) nếu phát hiện chu trình âm đi tới được từ đỉnh start.
+        """
+        dist = [float('inf')] * (self.V + 1)
+        parent = [None] * (self.V + 1)
+        dist[start] = 0
+
+        # Đường đi đơn ngắn nhất trên đồ thị có V đỉnh đi qua tối đa (V - 1) cạnh, 
+        # nên ta chỉ cần duyệt nới lỏng toàn bộ cạnh tối đa (V - 1) lần.
+        for i in range(self.V - 1):
+            updated = False
+            for u in self.adj:
+                if dist[u] == float('inf'): continue
+                for v, w in self.adj.get(u, []):
+                    if dist[u] + w < dist[v]:
+                        dist[v] = dist[u] + w
+                        parent[v] = u
+                        updated = True
+
+            # Tối ưu: nếu trong cả vòng lặp không có khoảng cách nào giảm thêm thì dừng sớm.
+            if not updated: break
+
+        # Vòng kiểm tra thứ V: nếu vẫn còn tối ưu được thì đồ thị chắc chắn chứa chu trình có trọng số âm.
+        for u in self.adj:
+            if dist[u] == float('inf'): continue
+            for v, w, in self.adj.get(u, []):
+                if dist[u] + w < dist[v]:
+                    return None, None # Tồn tại chu trình có trọng số âm.
+
+        return dist, parent
+
+        
+
 if __name__ == "__main__":
-    # Khởi tạo graph.
-    edges = [(1, 2, 2), (1, 3, 1), (2, 3), (3, 4, 5), (4, 5, 3), (5, 1, 6)]
-    graph = Graph(5, edges, directed = False)
-    graph.add_edge(4, 1, 8)
+    # Khởi tạo đồ thị vô hướng:
+    # edges = [(1, 2, 2), (1, 3, 1), (2, 3), (3, 4, 5), (4, 5, 3), (5, 1, 6)]
+    # graph = Graph(5, edges, directed = False)
+    # graph.add_edge(4, 1, 8)
+
+    # Khởi tạo đồ thị có hướng:
+    edges = [(1, 2, 4), (1, 3, 5), (2, 3, -3), (3, 4, 2)]
+    graph = Graph(4, edges, directed = True)
 
     # print("Danh sach ke cua graph:")
     # print(graph.adj)
@@ -278,5 +320,8 @@ if __name__ == "__main__":
     # for i in range(1, 5 + 1):
     #     print(f"BFS algorithm which finds the shortest path starts at {i}: {graph.bfs_shortestpath(i)}.")
 
-    for i in range(1, 5 + 1):
-        print(f"Dijkstra algorithm which finds the shortest path starts at {i}: {graph.dijkstra(i)}.")
+    # for i in range(1, 5 + 1):
+    #     print(f"Dijkstra algorithm which finds the shortest path starts at {i}: {graph.dijkstra(i)}.")
+
+    for i in range(1, 4 + 1):
+        print(f"Bellman-Ford algorithm which finds the shortest path starts at {i}: {graph.bellman_ford(i)}.")
