@@ -231,6 +231,27 @@ class Graph:
                     queue.append(v)
         return dist, parent
 
+    def dijkstra(self, start):
+        """
+        - Thuật toán Dijkstra tìm đường đi ngắn nhất từ đỉnh start đến mọi đỉnh (áp dụng cho đồ thị có trọng số KHÔNG ÂM).
+        - Ý tưởng: luôn chọn đỉnh có khoảng cách tạm thời nhỏ nhất bằng min-heap;
+        nếu đi vòng qua đỉnh u sang đỉnh v rẻ hơn đường hiện tại tới đỉnh v thì cập nhật.
+        """
+        dist = [float('inf')] * (self.V + 1)
+        parent = [None] * (self.V + 1)
+        minHeap = [(0, start)]
+        dist[start] = 0
+
+        while minHeap:
+            d, u = heapq.heappop(minHeap)
+            if d > dist[u]: continue
+            for v, w in self.adj.get(u, []):
+                if dist[u] + w < dist[v]:
+                    dist[v] = dist[u] + w
+                    parent[v] = u
+                    heapq.heappush(minHeap, (dist[v], v))
+        return dist, parent
+
 if __name__ == "__main__":
     # Khởi tạo graph.
     edges = [(1, 2, 2), (1, 3, 1), (2, 3), (3, 4, 5), (4, 5, 3), (5, 1, 6)]
@@ -256,3 +277,6 @@ if __name__ == "__main__":
 
     # for i in range(1, 5 + 1):
     #     print(f"BFS algorithm which finds the shortest path starts at {i}: {graph.bfs_shortestpath(i)}.")
+
+    for i in range(1, 5 + 1):
+        print(f"Dijkstra algorithm which finds the shortest path starts at {i}: {graph.dijkstra(i)}.")
