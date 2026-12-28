@@ -333,7 +333,7 @@ class Graph:
 
     def prim(self, start = 1):
         """
-        Thuật toán Prim tìm cây khung nhỏ nhất (Minimum Spanning Tree - MST) bắt đầu từ đỉnh start.
+        Thuật toán Prim tìm cây khung nhỏ nhất bắt đầu từ đỉnh start.
         - Ý tưởng: mở rộng cây khung từng bước bằng cách dùng min-heap luôn chọn cạnh (u, v)
         có trọng số nhỏ nhất nối từ tập đỉnh đã thăm sang đỉnh v chưa thăm.
         - Trả về: (tree, total) gồm danh sách cạnh của cây khung và tổng trọng số, hoặc (None, None) nếu đồ thị không liên thông.
@@ -367,6 +367,59 @@ class Graph:
             return None, None
         return tree, total
 
+    def kruskal(self):
+        """
+        Thuật toán Kruskal tìm cây khung nhỏ nhất bằng cách sử dụng cấu trúc Disjoint Set Union (DSU).
+        - Ý tưởng: sắp xếp tất cả các cạnh theo trọng số tăng dần, lần lượt chọn cạnh nhỏ nhất
+        mà không tạo chu trình (2 đầu mút thuộc 2 tập hợp gốc khác nhau) cho đến khi đủ (V - 1) cạnh.
+        - Trả về: (tree, total) gồm danh sách cạnh và tổng trọng số của cây khung, hoặc (None, None) nếu đồ thị không liên thông.
+        """
+        # Khởi tạo cấu trúc Disjoint Set Union: ban đầu mỗi đỉnh là gốc (cha) của chính nó.
+        parent = {x: x for x in range(1, self.V + 1)}
+
+        def find(x):
+            """Tìm gốc đại diện của tập hợp chứa đỉnh x (kèm nén đường đi - Path Compression)."""
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        def union(u, v):
+            """Hợp nhất hai tập hợp chứa u và v. Trả về False nếu u, v đã cùng tập hợp (tạo chu trình)."""
+            rootU = find(u)
+            rootV = find(v)
+
+            if rootU == rootV:          # Cùng gốc -> nếu nối thêm cạnh (u, v) sẽ tạo chu trình.
+                return False
+
+            parent[rootV] = rootU
+            return True
+
+        tree = []                       # Danh sách các cạnh (u, v, w) được chọn vào cây khung.
+        total = 0                       # Tổng trọng số của cây khung.
+        edges = set()                   # Tập hợp các cạnh (w, u, v) để sắp xếp theo trọng số w.
+
+        # Gom tất cả các cạnh từ danh sách kề.
+        for u in self.adj:
+            for v, w in self.adj.get(u, []):
+                edges.add((w, u, v))
+
+        # Sắp xếp các cạnh theo trọng số w tăng dần.
+        sortedEdges = sorted(edges)
+
+        # Duyệt từng cạnh từ rẻ nhất đến đắt nhất.
+        for w, u, v in sortedEdges:
+            if union(u, v):
+                tree.append((u, v, w))
+                total +=  w
+
+            # Cây khung của đồ thị V đỉnh có đúng (V - 1) cạnh -> đủ thì dừng ngay.
+            if len(tree) == self.V - 1: break
+
+        # Kiểm tra đồ thị có liên thông hay không ?
+        if len(tree) != self.V - 1:
+            return None, None
+        return tree, total
 
 if __name__ == "__main__":
     # Khởi tạo đồ thị vô hướng:
@@ -408,3 +461,5 @@ if __name__ == "__main__":
 
     # for i in range(1, 5 + 1):
     #     print(f"Prim algorithm which finds the minimum spanning tree starts at {i}: {graph.prim(i)}.")
+
+    # print(f"Kruskal algorithm: {graph.kruskal()}")
