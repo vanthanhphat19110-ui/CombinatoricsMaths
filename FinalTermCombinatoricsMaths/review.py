@@ -327,6 +327,46 @@ class Graph:
                 return None, None
         return dist, parent
         
+    # =========================================================================
+    # 04. CÂY KHUNG NHỎ NHẤT (MINIMUM SPANNING TREE - PRIM & KRUSKAL)
+    # =========================================================================
+
+    def prim(self, start = 1):
+        """
+        Thuật toán Prim tìm cây khung nhỏ nhất (Minimum Spanning Tree - MST) bắt đầu từ đỉnh start.
+        - Ý tưởng: mở rộng cây khung từng bước bằng cách dùng min-heap luôn chọn cạnh (u, v)
+        có trọng số nhỏ nhất nối từ tập đỉnh đã thăm sang đỉnh v chưa thăm.
+        - Trả về: (tree, total) gồm danh sách cạnh của cây khung và tổng trọng số, hoặc (None, None) nếu đồ thị không liên thông.
+        """
+        tree = []                           # Danh sách các cạnh (u, v, w) thuộc cây khung.
+        visited = set()                     # Tập các đỉnh đã nằm trong cây khung.
+        total = 0                           # Tổng trọng số của cây khung.
+        minHeap = []                        # min-heap lưu các cạnh ứng viên dưới dạng (w, u, v).
+        visited.add(start)
+
+        # Đưa tất cả các cạnh xuất phát từ đỉnh start vào heap.
+        for v, w in self.adj.get(start, []):
+            heapq.heappush(minHeap, (w, start, v))
+
+        while minHeap:
+            w, u, v = heapq.heappop(minHeap) # Lấy cạnh có trọng số nhỏ nhất ra.
+            if v in visited: continue        # Nếu đỉnh v đã thuộc cây khung rồi thì bỏ qua (tránh tạo chu trình).
+
+            # Kết nạp đỉnh v và cạnh (u, v, w) vào cây khung.
+            visited.add(v)
+            tree.append((u, v, w))
+            total += w
+
+            # Đưa tiếp các cạnh kề của đỉnh v nối tới các đỉnh chưa thăm vào min-heap.
+            for x, weight in self.adj.get(v, []):
+                if x not in visited:
+                    heapq.heappush(minHeap, (weight, v, x))
+
+        # Nếu chưa đi qua đủ V đỉnh thì có nghĩa là đồ thị không liên thông hay không có cây khung.
+        if len(visited) != self.V:
+            return None, None
+        return tree, total
+
 
 if __name__ == "__main__":
     # Khởi tạo đồ thị vô hướng:
@@ -365,3 +405,6 @@ if __name__ == "__main__":
     #     print(f"Bellman-Ford algorithm which finds the shortest path starts at {i}: {graph.bellman_ford(i)}.")
 
     # print(f"Floyd-Warshall algorithm: {graph.floyd_warshall()}")
+
+    # for i in range(1, 5 + 1):
+    #     print(f"Prim algorithm which finds the minimum spanning tree starts at {i}: {graph.prim(i)}.")
