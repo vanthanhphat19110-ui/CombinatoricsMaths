@@ -85,9 +85,30 @@ class Graph:
             u = queue.pop(0)                  # Lấy đỉnh u ở đầu hàng đợi ra xét.
             for v in self.neighbor(u):        # Duyệt các đỉnh v kề với đỉnh u theo thứ tự tăng dần.
                 if not visited[v]:
-                    visited[v] = True
-                    traversal.append(v)
+                    visited[v] = True         # Đánh dấu đỉnh v đã được thăm.
+                    traversal.append(v)       # Lưu trữ đỉnh v vào cuối danh sách thứ tự các đỉnh được duyệt.
                     queue.append(v)
+        return traversal
+
+    def dfs_traversal(self, start):
+        traversal = []                         # Lưu trữ thứ tự các đỉnh được duyệt.
+        stack = [start]                        # Ngăn xếp chứa các đỉnh chờ duyệt.
+        visited = [False] * (self.V + 1)       # Đánh dấu đỉnh đã thăm (1,...,V), ban đầu tất cả đều là False.
+
+        while stack:
+            u = stack.pop()                    # Lấy đỉnh u ở đỉnh ngăn xếp ra xét.
+
+            if visited[u]:                     # Nếu đỉnh u đã được thăm rồi thì bỏ qua.
+                continue
+
+            visited[u] = True                  # Đánh dấu đỉnh u đã được thăm rồi.
+            traversal.append(u)                # Lưu trữ đỉnh u vào cuối danh sách thứ tự các đỉnh được duyệt.
+
+            # Đẩy các đỉnh kề theo thứ tự giảm dần vào stack
+            # để đỉnh nhỏ hơn nằm ở trên cùng và được lấy ra xét trước.
+            for v in reversed(self.neighbor(u)):
+                if not visited[v]:
+                    stack.append(v)
         return traversal
 
 if __name__ == "__main__":
@@ -106,3 +127,6 @@ if __name__ == "__main__":
 
     # for i in range(1, 5 + 1):
     #     print(f"BFS traversal starts at {i}: {graph.bfs_traversal(i)}.")
+
+    # for i in range(1, 5 + 1):
+    #     print(f"DFS traversal starts at {i}: {graph.dfs_traversal(i)}.")
