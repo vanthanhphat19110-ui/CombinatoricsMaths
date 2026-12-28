@@ -74,16 +74,35 @@ class Graph:
     #       list.pop(): hoạt dộng như Stack (LIFO - Last In First Out).
     # =======================================================================================
 
+    def bfs_traversal(self, start):
+        """Duyệt đồ thị theo chiều rộng (BFS - Breadth First Search): sử dụng Queue (FIFO - First In First Out)."""
+        traversal = [start]                   # Lưu trữ thứ tự các đỉnh được duyệt.
+        queue = [start]                       # Hàng đợi chứa các đỉnh chờ duyệt.
+        visited = [False] * (self.V + 1)      # Đánh dấu đỉnh đã thăm (1,...,V), ban đầu tất cả đều là False.
+        visited[start] = True
+
+        while queue:
+            u = queue.pop(0)                  # Lấy đỉnh u ở đầu hàng đợi ra xét.
+            for v in self.neighbor(u):        # Duyệt các đỉnh v kề với đỉnh u theo thứ tự tăng dần.
+                if not visited[v]:
+                    visited[v] = True
+                    traversal.append(v)
+                    queue.append(v)
+        return traversal
+
 if __name__ == "__main__":
     # Khởi tạo graph.
     edges = [(1, 2, 2), (1, 3, 1), (2, 3), (3, 4, 5), (4, 5, 3), (5, 1, 6)]
     graph = Graph(5, edges, directed = False)
     graph.add_edge(4, 1, 8)
 
-    print("Danh sach ke cua graph:")
-    print(graph.adj)
+    # print("Danh sach ke cua graph:")
+    # print(graph.adj)
 
-    for i in range(1, 5 + 1):
-        print(f"Bac cua dinh {i}: {graph.degree(i)}.")
+    # for i in range(1, 5 + 1):
+    #     print(f"Bac cua dinh {i}: {graph.degree(i)}.")
 
-    print(f"Danh sach cac dinh co bac le: {graph.odd_degree_vertices()}.")
+    # print(f"Danh sach cac dinh co bac le: {graph.odd_degree_vertices()}.")
+
+    # for i in range(1, 5 + 1):
+    #     print(f"BFS traversal starts at {i}: {graph.bfs_traversal(i)}.")
