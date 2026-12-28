@@ -206,6 +206,31 @@ class Graph:
     # Đặt bí danh (alias) để có thể gọi graph.euler() hoặc graph.hierholzer() đều được.
     euler = hierholzer
 
+    # =========================================================================
+    # 03. CÁC THUẬT TOÁN TÌM ĐƯỜNG ĐI NGẮN NHẤT (FIND THE SHORTEST PATH).
+    # =========================================================================
+
+    def bfs_shortestpath(self, start):
+        """
+        Tìm đường đi ngắn nhất bằng BFS cho đồ thị không có trọng số (coi mọi cạnh đều có trọng số w = 1).
+        Trả về:
+        - dist: danh sách khoảng cách ngắn nhất (số cạnh) từ start đến từng đỉnh.
+        - parent: danh sách lưu đỉnh cha trực tiếp để truy vết đường đi.
+        """
+        dist = [float('inf')] * (self.V + 1)
+        parent = [None] * (self.V + 1)
+        queue = [start]
+        dist[start] = 0
+
+        while queue:
+            u = queue.pop(0)
+            for v, _ in self.adj.get(u, []):
+                if dist[v] == float('inf'):
+                    dist[v] = dist[u] + 1
+                    parent[v] = u
+                    queue.append(v)
+        return dist, parent
+
 if __name__ == "__main__":
     # Khởi tạo graph.
     edges = [(1, 2, 2), (1, 3, 1), (2, 3), (3, 4, 5), (4, 5, 3), (5, 1, 6)]
@@ -228,3 +253,6 @@ if __name__ == "__main__":
 
     # for i in range(1, 5 + 1):
     #     print(f"Hierholzer algorithm starts at {i}: {graph.hierholzer(i)}.")
+
+    # for i in range(1, 5 + 1):
+    #     print(f"BFS algorithm which finds the shortest path starts at {i}: {graph.bfs_shortestpath(i)}.")
