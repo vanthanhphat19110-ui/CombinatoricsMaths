@@ -421,11 +421,114 @@ class Graph:
             return None, None
         return tree, total
 
+    # ===============================================================================
+    # 05. LUỒNG CỰC ĐẠI VÀ LÁT CẮT CỰC TIỂU (MAX FLOW & MIN-CUT) - EDMONDS-KARP
+    # ===============================================================================
+
+    def edmonds_karp(self, source, target):
+        """
+        - Thuật toán Edmonds-Karp tìm luồng cực đại từ đỉnh nguồn source đến đỉnh đích target.
+        (Là cài đặt chuẩn của thuật toán Ford-Fulkerson dùng BFS để tìm đường tăng luồng ít cạnh nhất.)
+        - Các bước:
+            - Bước 01: Khởi tạo đồ thị thặng dư (residual graph): res[u][v] = w (cung thuận), res[v][u] = 0 (cung nghịch).
+            - Bước 02: Dùng BFS từ đỉnh source trên đồ thị thặng dư tìm đường tăng luồng tới đỉnh target (chỉ đi qua cạnh có res[u][v] > 0).
+            Nếu không đi được tới đỉnh target thì đã tìm thấy luồng cực đại -> Thuật toán dừng lại.
+            - Bước 03: Tính delta = min khả năng thông qua thặng dư trên đường tăng luồng s -> ... -> t, cộng vào total.
+            - Bước 04: Cập nhật đồ thị thặng dư: cung thuận res[u][v] -= delta, cung nghịch res[v][u] += delta.
+            - Bước 05: Tính tập luồng thực tế: flow = {(u, v, max(0, w - res[u][v]))}.
+        - Trả về: (total, flow, res) gồm giá trị luồng cực đại, tập cạnh kèm luồng và đồ thị thặng dư cuối cùng.
+        """
+        total = 0                                   # Giá trị luồng cực đại từ đỉnh start đến target.
+
+        # Bước 01: Khởi tạo đồ thị thặng dư (residual graph): res[u][v] = w (cung thuận), res[v][u] = 0 (cung nghịch).
+        res = {}
+        for u in self.adj:
+            res.setdefault(u, {})
+            for v, w in self.adj.get(u, []):
+                res.setdefault(v, {})
+                res[u][v] = res[u].get(v, 0) + w    # Cộng dồn trọng số (hỗ trợ cả đa cạnh và không ghi đè cung đối xứng nếu có).
+                res[v].setdefault(u, 0)             # Khởi tạo cung nghịch có trọng số 0 nếu chưa tồn tại.
+        res.setdefault(source, {})
+        res.setdefault(target, {})
+
+        while True:
+            # Bước 02: Tìm đường tăng luồng từ đỉnh source đến target bằng BFS trên đồ thị thặng dư res.
+            parent = {source: None}                 # Vừa đánh dấu đỉnh đã thăm, vừa lưu đỉnh cha để truy vết.
+            queue = [source]
+            while queue and target not in parent:
+                u = queue.pop(0)
+                for v in sorted(res[u], key = str):
+                    if v not in parent and res[u][v] > 0:
+                        parent[v] = u
+                        queue.append(v)
+
+            # Nếu đỉnh target không được duyệt tới, nghĩa là không còn đường tăng luồng từ đỉnh source đến đỉnh target.
+            # Thuật toán Ford-Fulkerson đã tìm được luồng cực đại.
+            if target not in parent: break
+
+            # Bước 03: Tính delta = min(c(e)) for all e in duongTangLuong khả năng thông qua thặng dư dọc đường tăng luồng s -> ... -> t.
+            delta = float('inf')
+            v = target
+            while v != source:
+                u = parent[v]
+                delta = min(delta, res[u][v])
+                v = u
+            total += delta
+
+            # Bước 04: Cập nhật đồ thị thặng dư: cung thuận giảm bớt delta, cung nghịch tăng thêm delta.
+            v = target
+            while v != source:
+                u = parent[v]
+                res[u][v] -= delta
+                res[v][u] += delta
+                v = u
+            
+        # Bước 05: Cập nhật tập luồng thực tế đi trên từng cạnh ban đầu: f(u, v) = max(0, w - res[u][v]).
+        flow = {
+            (u, v, max(0, w - res[u][v]))
+            for u in self.adj for v, w, in self.adj.get(u, [])
+        }
+
+        return total, flow, res
+
+    def min_cut(self, source, target):
+        """
+        - Tìm lát cắt cực tiểu từ đồ thị thặng dư sau khi chạy thuật toán Edmonds-Karp.
+        - Theo định lý Max-Flow Min-Cut: tổng khả năng thông qua của lát cắt cực tiểu luôn bằng Max Flow.
+            - Bước 01: Chạy edmonds_karp(source, target) để lấy đồ thị thặng dư cuối cùng res.
+            - Bước 02: Trên đồ thị thặng dư cuối cùng res, duyệt BFS từ source (chỉ đi cạnh res[u][v] > 0) 
+            để tìm tập đỉnh P tới được từ source.
+            - Bước 03: Tập cạnh lát cắt gồm mọi cạnh gốc (u, v, w) có u thuộc P và v không thuộc P.
+            - Bước 04: Tính tổng trọng số total của tập cạnh lát cắt.
+        - Trả về: (total, P, edges).
+        """
+        # Bước 01: Chạy edmonds_karp(source, target) để lấy đồ thị thặng dư cuối cùng res.
+        _, _, res = self.edmonds_karp(source, target)
+
+        # Bước 02: Trên đồ thị thặng dư cuối cùng res, duyệt BFS từ source (chỉ đi cạnh res[u][v] > 0) 
+        # để tìm tập đỉnh P tới được từ source.
+        P = [source]
+        queue = [source]
+        while queue:
+            u = queue.pop(0)
+            for v, _ in self.adj.get(u, []):
+                if v not in P and res[u][v] > 0:
+                    P.append(v)
+                    queue.append(v)
+
+        # Bước 03: Tập cạnh lát cắt gồm mọi cạnh gốc (u, v, w) có u thuộc P và v không thuộc P.
+        edges = [(u, v, w) for u in P for v, w in self.adj.get(u, []) if v not in P]
+
+        # Bước 04: Tính tổng trọng số total của tập cạnh lát cắt.
+        total = sum([w for _, _, w in edges])
+
+        return total, P, edges
+
 if __name__ == "__main__":
     # Khởi tạo đồ thị vô hướng:
-    edges = [(1, 2, 2), (1, 3, 1), (2, 3), (3, 4, 5), (4, 5, 3), (5, 1, 6)]
-    graph = Graph(5, edges, directed = False)
-    graph.add_edge(4, 1, 8)
+    # edges = [(1, 2, 2), (1, 3, 1), (2, 3), (3, 4, 5), (4, 5, 3), (5, 1, 6)]
+    # graph = Graph(5, edges, directed = False)
+    # graph.add_edge(4, 1, 8)
 
     # Khởi tạo đồ thị có hướng:
     # edges = [(1, 2, 4), (1, 3, 5), (2, 3, -3), (3, 4, 2)]
@@ -463,3 +566,17 @@ if __name__ == "__main__":
     #     print(f"Prim algorithm which finds the minimum spanning tree starts at {i}: {graph.prim(i)}.")
 
     # print(f"Kruskal algorithm: {graph.kruskal()}")
+
+    flow_edges = {
+            ('s', 'a', 8), ('s', 'b', 6), ('a', 'c', 5), ('b', 'd', 7),
+            ('a', 'b', 3), ('c', 'd', 2), ('c', 't', 6), ('d', 't', 8)
+        }
+    flow_graph = Graph(6, flow_edges, directed = True)
+    max_flow, flow_set, residual_graph = flow_graph.edmonds_karp('s', 't')
+    min_cut, _, cut_edges = flow_graph.min_cut('s', 't')
+
+    print(f"Max flow of Edmonds-Karp algorithm: {max_flow}")
+    print(f"Luong tren tung cung: {sorted(flow_set)}")
+    print(f"Final residual graph: {residual_graph}")
+    print(f"Min cut of Edmonds-Karp algorithm: {min_cut}")
+    print(f"Tap canh bi cat: {cut_edges}")
