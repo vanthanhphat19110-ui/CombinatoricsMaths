@@ -62,7 +62,7 @@ class Graph:
         return v in self.neighbor(u)
 
     def odd_degree_vertices(self):
-        """Trả về danh sách các đỉnh bậc lẻ (odd-degree vertices) của đồ thị vô hướng."""
+        """Trả về danh sách các đỉnh bậc lẻ của đồ thị vô hướng."""
         if not self.directed:
             return sorted([i for i in self.adj if self.degree(i) % 2 != 0])
         return []
@@ -71,11 +71,11 @@ class Graph:
     # 01. CÁC THUẬT TOÁN DUYỆT ĐỒ THỊ (BFS & DFS).
     # Ghi chú: 
     #       list.pop(0): hoạt động như Queue (FIFO - First In First Out).
-    #       list.pop(): hoạt dộng như Stack (LIFO - Last In First Out).
+    #       list.pop(): hoạt động như Stack (LIFO - Last In First Out).
     # =======================================================================================
 
     def bfs_traversal(self, start):
-        """Duyệt đồ thị theo chiều rộng (BFS - Breadth First Search): sử dụng Queue (FIFO - First In First Out)."""
+        """Duyệt đồ thị theo chiều rộng: sử dụng Queue (FIFO - First In First Out)."""
         traversal = [start]                   # Lưu trữ thứ tự các đỉnh được duyệt.
         queue = [start]                       # Hàng đợi chứa các đỉnh chờ duyệt.
         visited = [False] * (self.V + 1)      # Đánh dấu đỉnh đã thăm (1,...,V), ban đầu tất cả đều là False.
@@ -91,6 +91,7 @@ class Graph:
         return traversal
 
     def dfs_traversal(self, start):
+        """Duyệt đồ thị theo chiều sâu: sử dụng Stack (LIFO - Last In First Out)."""
         traversal = []                         # Lưu trữ thứ tự các đỉnh được duyệt.
         stack = [start]                        # Ngăn xếp chứa các đỉnh chờ duyệt.
         visited = [False] * (self.V + 1)       # Đánh dấu đỉnh đã thăm (1,...,V), ban đầu tất cả đều là False.
@@ -212,10 +213,10 @@ class Graph:
 
     def bfs_shortestpath(self, start):
         """
-        Tìm đường đi ngắn nhất bằng BFS cho đồ thị không có trọng số (coi mọi cạnh đều có trọng số w = 1).
-        Trả về:
-        - dist: danh sách khoảng cách ngắn nhất (số cạnh) từ start đến từng đỉnh.
-        - parent: danh sách lưu đỉnh cha trực tiếp để truy vết đường đi.
+        - Tìm đường đi ngắn nhất bằng BFS cho đồ thị không có trọng số (coi mọi cạnh đều có trọng số w = 1).
+        - Trả về:
+            - dist: danh sách khoảng cách ngắn nhất (số cạnh) từ start đến từng đỉnh.
+            - parent: danh sách lưu đỉnh cha trực tiếp để truy vết đường đi.
         """
         dist = [float('inf')] * (self.V + 1)
         parent = [None] * (self.V + 1)
@@ -244,7 +245,10 @@ class Graph:
 
         while minHeap:
             d, u = heapq.heappop(minHeap)
-            if d > dist[u]: continue
+
+            if d > dist[u]:
+                continue
+
             for v, w in self.adj.get(u, []):
                 if dist[u] + w < dist[v]:
                     dist[v] = dist[u] + w
@@ -269,7 +273,9 @@ class Graph:
         for i in range(self.V - 1):
             updated = False
             for u in self.adj:
-                if dist[u] == float('inf'): continue
+                if dist[u] == float('inf'):
+                    continue
+
                 for v, w in self.adj.get(u, []):
                     if dist[u] + w < dist[v]:
                         dist[v] = dist[u] + w
@@ -277,15 +283,17 @@ class Graph:
                         updated = True
 
             # Tối ưu: nếu trong cả vòng lặp không có khoảng cách nào giảm thêm thì dừng sớm.
-            if not updated: break
+            if not updated:
+                break
 
         # Vòng kiểm tra thứ V: nếu vẫn còn tối ưu được thì đồ thị chắc chắn chứa chu trình có trọng số âm.
         for u in self.adj:
-            if dist[u] == float('inf'): continue
+            if dist[u] == float('inf'):
+                continue
+
             for v, w, in self.adj.get(u, []):
                 if dist[u] + w < dist[v]:
                     return None, None # Tồn tại chu trình có trọng số âm.
-
         return dist, parent
 
     def floyd_warshall(self):
@@ -314,13 +322,17 @@ class Graph:
         # Lần lượt thử từng đỉnh k (từ 1 đến V) làm đỉnh trung gian để tính W^(k).
         for k in range(1, self.V + 1):
             for i in range(1, self.V + 1):
-                if dist[i][k] == float('inf'): continue
+                if dist[i][k] == float('inf'):
+                    continue
+
                 for j in range(1, self.V + 1):
-                    if dist[k][j] == float('inf'): continue
+                    if dist[k][j] == float('inf'):
+                        continue
+
                     if dist[i][k] + dist[k][j] < dist[i][j]:
                         dist[i][j] = dist[i][k] + dist[k][j]
                         parent[i][j] = parent[k][j]
-        
+
         # Kiểm tra chu trình âm: nếu đường chéo chính có dist[i][i] < 0 thì có chu trình âm.
         for i in range(self.V + 1):
             if dist[i][i] < 0:
@@ -338,10 +350,10 @@ class Graph:
         có trọng số nhỏ nhất nối từ tập đỉnh đã thăm sang đỉnh v chưa thăm.
         - Trả về: (tree, total) gồm danh sách cạnh của cây khung và tổng trọng số, hoặc (None, None) nếu đồ thị không liên thông.
         """
-        tree = []                           # Danh sách các cạnh (u, v, w) thuộc cây khung.
-        visited = set()                     # Tập các đỉnh đã nằm trong cây khung.
-        total = 0                           # Tổng trọng số của cây khung.
-        minHeap = []                        # min-heap lưu các cạnh ứng viên dưới dạng (w, u, v).
+        tree = []                                   # Danh sách các cạnh (u, v, w) thuộc cây khung.
+        visited = set()                             # Tập các đỉnh đã nằm trong cây khung.
+        total = 0                                   # Tổng trọng số của cây khung.
+        minHeap = []                                # min-heap lưu các cạnh ứng viên dưới dạng (w, u, v).
         visited.add(start)
 
         # Đưa tất cả các cạnh xuất phát từ đỉnh start vào heap.
@@ -349,8 +361,11 @@ class Graph:
             heapq.heappush(minHeap, (w, start, v))
 
         while minHeap:
-            w, u, v = heapq.heappop(minHeap) # Lấy cạnh có trọng số nhỏ nhất ra.
-            if v in visited: continue        # Nếu đỉnh v đã thuộc cây khung rồi thì bỏ qua (tránh tạo chu trình).
+            w, u, v = heapq.heappop(minHeap)        # Lấy cạnh có trọng số nhỏ nhất ra.
+
+            # Nếu đỉnh v đã thuộc cây khung rồi thì bỏ qua (tránh tạo chu trình).
+            if v in visited:
+                continue
 
             # Kết nạp đỉnh v và cạnh (u, v, w) vào cây khung.
             visited.add(v)
@@ -413,8 +428,9 @@ class Graph:
                 tree.append((u, v, w))
                 total +=  w
 
-            # Cây khung của đồ thị V đỉnh có đúng (V - 1) cạnh -> đủ thì dừng ngay.
-            if len(tree) == self.V - 1: break
+            # Cây khung của đồ thị V đỉnh có đúng (V - 1) cạnh -> đủ cạnh thì dừng ngay.
+            if len(tree) == self.V - 1:
+                break
 
         # Kiểm tra đồ thị có liên thông hay không ?
         if len(tree) != self.V - 1:
@@ -422,7 +438,7 @@ class Graph:
         return tree, total
 
     # ===============================================================================
-    # 05. LUỒNG CỰC ĐẠI VÀ LÁT CẮT CỰC TIỂU (MAX FLOW & MIN-CUT) - EDMONDS-KARP
+    # 05. LUỒNG CỰC ĐẠI VÀ LÁT CẮT CỰC TIỂU (MAX FLOW & MIN-CUT) - EDMONDS-KARP.
     # ===============================================================================
 
     def edmonds_karp(self, source, target):
@@ -464,7 +480,8 @@ class Graph:
 
             # Nếu đỉnh target không được duyệt tới, nghĩa là không còn đường tăng luồng từ đỉnh source đến đỉnh target.
             # Thuật toán Ford-Fulkerson đã tìm được luồng cực đại.
-            if target not in parent: break
+            if target not in parent:
+                break
 
             # Bước 03: Tính delta = min(c(e)) for all e in duongTangLuong khả năng thông qua thặng dư dọc đường tăng luồng s -> ... -> t.
             delta = float('inf')
